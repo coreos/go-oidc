@@ -4,3 +4,6 @@ updates:
     directory: /
     schedule:
       interval: daily
+    # Disable version updates. Dependabot still opens pull requests for
+    # security updates, which are enabled in the repository settings.
+    open-pull-requests-limit: 0
