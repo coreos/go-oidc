@@ -129,6 +129,12 @@ func (v *IDTokenVerifier) VerifyLogout(ctx context.Context, rawLogoutToken strin
 	if len(logoutToken.Events.Logout) == 0 {
 		return nil, fmt.Errorf("oidc: logout token missing required http://schemas.openid.net/event/backchannel-logout event")
 	}
+	// Per OpenID Connect Back-Channel Logout 1.0 section 2.4, the event member
+	// value MUST be a JSON object (and SHOULD be the empty object {}).
+	var logoutEvent map[string]json.RawMessage
+	if err := json.Unmarshal(logoutToken.Events.Logout, &logoutEvent); err != nil || logoutEvent == nil {
+		return nil, fmt.Errorf("oidc: logout token http://schemas.openid.net/event/backchannel-logout event must be a JSON object")
+	}
 
 	// A logout token MUST NOT contain a nonce claim. This prevents an ID token
 	// from being replayed as a logout token.
